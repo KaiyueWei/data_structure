@@ -44,6 +44,21 @@ bool trieinsert(trienode **root, char *signedtext){
 	}
 }
 
+bool searchtrie(trienode *root, char *signedtext){
+	unsigned char *text = (unsigned char*)signedtext;
+
+	int length = strlen(signedtext);
+	trienode *tmp = root;
+	for (int i = 0; i <length; i++){
+		if (tmp->children[text[i]] == NULL){
+			return false;
+		}
+		tmp = tmp->children[text[i]];
+	}
+	return tmp->terminal;	
+}
+
+
 void printtrie_rec(trienode *node, unsigned char *prefix, int length){
 	unsigned char newprefix[length+2];
 	memcpy(newprefix, prefix, length);
@@ -65,6 +80,53 @@ void printtrie(trienode *root){
 	}
 	printtrie_rec(root, NULL, 0);
 }
+bool node_has_children(trienode *node){
+	if (node == NULL){
+
+		return false;
+	}
+	for (int i = 0; i < NUM_CHARS; i++ ){
+		if (node->children[i] != NULL){
+			return true;
+		}
+
+	}
+	return false;
+}
+
+trienode* deletestr_rec(trienode *node, unsigned char *text, bool *deleted){
+	if (node == NULL){
+		return node;
+	}
+	if (*text == '\0'){
+		if(node->terminal){
+			node->terminal = false;
+			*deleted = true;
+			if (node_has_children(node) == false){
+
+				free(node);
+				node = NULL;
+			}
+		}
+		return node;
+	}
+	node->children[text[0]] = deletestr_rec(node->children[text[0]], text+1, deleted);
+	if (*deleted &&
+		node_has_children(node) == false &&
+		node->terminal == false){
+			free(node);
+			node = NULL;
+
+	}
+	return node;
+}
+bool deletestr(trienode** root, char *signedtext){
+	unsigned char *text = (unsigned char *)signedtext;
+	bool result = false;
+	*root = deletestr_rec(*root, text, &result);	
+	return result;
+}
+
 
 int main(){
 	trienode *root = NULL;
@@ -72,6 +134,9 @@ int main(){
 	trieinsert(&root, "ABORT");
 	trieinsert(&root, "HAPPY");
 	trieinsert(&root, "CAT");
+	printtrie(root);
+	printf("search for CAT: %d\n", searchtrie(root, "CAT"));
+	deletestr(&root, "CAT");
 	printtrie(root);
 	return 0;
 
