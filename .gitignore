@@ -1,0 +1,30 @@
+# ===== Compiler outputs =====
+*.o
+*.a
+*.so
+*.so.*
+*.dylib
+*.out
+*.exe
+
+# ===== Dependency files (gcc -MMD / -MP) =====
+*.d
+
+# ===== Build directories =====
+build/
+bin/
+out/
+
+# ===== Debugging / crash artifacts =====
+core
+core.*
+*.dSYM/
+
+# ===== OS junk (macOS) =====
+.DS_Store
+
+# ===== Editor files =====
+.vscode/
+*.swp
+*.swo
+*~
